@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wáe Rua Komunitas</title>
+  <meta name="google-site-verification" content="ISI_KODE_VERIFIKASI_GSC_ANDA" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    #preloader {
+      position: fixed; inset: 0; background: #fff; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity .45s ease, visibility .45s ease;
+    }
+    #preloader.done { opacity: 0; visibility: hidden; }
+    .loader-ring { position: relative; width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; }
+    .loader-ring::before {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      border: 4px solid #e5e7eb; border-top-color: #001d9e; border-right-color: #f5b700;
+      animation: spinRing 1s linear infinite;
+    }
+    .loader-logo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; animation: pulseSpin 1.8s ease-in-out infinite; }
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+    @keyframes pulseSpin {
+      0% { transform: scale(.9) rotate(0deg); }
+      50% { transform: scale(1.1) rotate(180deg); }
+      100% { transform: scale(.9) rotate(360deg); }
+    }
+
+    #adModal { display: none; }
+    #adModal.open { display: flex; }
+
+    .page-slide { display: none; animation: fadeSlide .28s ease; }
+    .page-slide.active { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #drawerOverlay { display: none; }
+    #drawerOverlay.open { display: flex; }
+    #drawerPanel { transform: translateX(100%); transition: transform .25s ease; }
+    #drawerOverlay.open #drawerPanel { transform: translateX(0); }
+
+    .org-avatar {
+      width: 96px; height: 96px; border-radius: 9999px; object-fit: cover;
+      border: 4px solid #f5b700; box-shadow: 0 0 0 3px #001d9e, 0 10px 20px rgba(0,0,0,.12);
+    }
+    .org-line-v { width: 2px; height: 24px; background: #001d9e; margin: 0 auto; }
+
+    .wa-badge-btn {
+      width: 52px; height: 52px; border-radius: 9999px;
+      background: radial-gradient(circle at 30% 25%, #4ade80, #16a34a 70%);
+      box-shadow: 0 8px 18px rgba(22, 163, 74, .35), inset 0 2px 3px rgba(255,255,255,.45);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 22px; transition: transform .18s ease;
+    }
+    .wa-badge-btn:hover { transform: scale(1.06); }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+
+  <!-- PRELOADER -->
+  <div id="preloader">
+    <div class="loader-ring">
+      <img id="loaderLogo" src="https://placehold.co/120x120/fbbf24/00219c?text=WR" class="loader-logo" alt="Logo" />
+    </div>
+    <p class="mt-4 text-sm font-bold text-[#001d9e]">Memuat Wáe Rua Komunitas...</p>
+  </div>
+
+  <!-- POPUP IKLAN -->
+  <div id="adModal" class="fixed inset-0 z-50 bg-black/55 items-center justify-center p-4" onclick="if(event.target===this)closeAdModal()">
+    <div class="relative bg-white rounded-md shadow-2xl p-4 sm:p-6 max-w-xl w-full">
+      <button type="button" onclick="closeAdModal()" aria-label="Tutup Iklan"
+              class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white text-gray-800 border border-gray-300 shadow-md flex items-center justify-center hover:bg-gray-100">
+        <i class="fas fa-times text-sm"></i>
+      </button>
+      <a id="adLink" href="#" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded">
+        <img id="adImg" src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1200" alt="Iklan"
+             class="w-full max-h-[68vh] object-contain mx-auto bg-gray-100" />
+      </a>
+      <div class="mt-3 flex items-center justify-between text-[11px] text-gray-500">
+        <span id="adTitle" class="font-semibold text-gray-700 truncate">Iklan Komunitas</span>
+        <span id="adCounter">1 / 1</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER + GARIS 3 -->
+  <header class="sticky top-0 z-40 bg-[#001d9e] text-white border-b-4 border-[#f5b700] shadow">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <button type="button" onclick="switchPage('beranda')" class="flex items-center gap-3 text-left">
+        <img id="navLogo" src="https://placehold.co/120x120/fbbf24/00219c?text=WR" class="w-10 h-10 rounded-full border-2 border-[#f5b700] object-cover" alt="Logo" />
+        <div>
+          <div id="navTitle" class="font-extrabold text-base leading-tight">Wáe Rua Komunitas</div>
+          <div id="activeSlideLabel" class="text-[11px] text-[#f5b700] font-semibold">Slide: Beranda</div>
+        </div>
+      </button>
+
+      <button type="button" onclick="toggleDrawer(true)" aria-label="Buka Menu" class="w-11 h-11 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-xl">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- DRAWER MENU GARIS 3 -->
+  <div id="drawerOverlay" class="fixed inset-0 z-50 bg-black/55 justify-end" onclick="if(event.target===this)toggleDrawer(false)">
+    <aside id="drawerPanel" class="w-80 max-w-full bg-[#001d9e] text-white h-full p-5 flex flex-col justify-between shadow-2xl border-l-4 border-[#f5b700]">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-white/15">
+          <span class="font-bold text-base text-[#f5b700]">Daftar Menu Slide</span>
+          <button type="button" onclick="toggleDrawer(false)" class="text-xl hover:text-[#f5b700]"><i class="fas fa-times"></i></button>
+        </div>
+
+        <nav class="mt-4 space-y-1.5 text-sm">
+          <button type="button" data-page="beranda" onclick="goSlide('beranda')" class="menu-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/15 flex items-center justify-between">
+            <span><i class="fas fa-home w-6 text-[#f5b700]"></i>Beranda</span>
+            <span class="text-[10px] opacity-75">Sambutan</span>
+          </button>
+          <button type="button" data-page="daftar" onclick="goSlide('daftar')" class="menu-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/15 flex items-center justify-between">
+            <span><i class="fas fa-user-plus w-6 text-[#f5b700]"></i>Daftar Komunitas</span>
+            <span class="text-[10px] opacity-75">Formulir</span>
+          </button>
+          <button type="button" data-page="profil" onclick="goSlide('profil')" class="menu-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/15 flex items-center justify-between">
+            <span><i class="fas fa-users w-6 text-[#f5b700]"></i>Profil Organisasi</span>
+            <span class="text-[10px] opacity-75">Wae Rua</span>
+          </button>
+          <button type="button" data-page="sejarah" onclick="goSlide('sejarah')" class="menu-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/15 flex items-center justify-between">
+            <span><i class="fas fa-clock-rotate-left w-6 text-[#f5b700]"></i>Sejarah</span>
+            <span class="text-[10px] opacity-75">Tahun 2021</span>
+          </button>
+          <button type="button" data-page="visimisi" onclick="goSlide('visimisi')" class="menu-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/15 flex items-center justify-between">
+            <span><i class="fas fa-bullseye w-6 text-[#f5b700]"></i>Visi & Misi</span>
+            <span class="text-[10px] opacity-75">Arah</span>
+          </button>
+          <button type="button" data-page="struktur" onclick="goSlide('struktur')" class="menu-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/15 flex items-center justify-between">
+            <span><i class="fas fa-sitemap w-6 text-[#f5b700]"></i>Struktur Organisasi</span>
+            <span class="text-[10px] opacity-75">Bagan Foto</span>
+          </button>
+          <button type="button" data-page="proker" onclick="goSlide('proker')" class="menu-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/15 flex items-center justify-between">
+            <span><i class="fas fa-calendar-check w-6 text-[#f5b700]"></i>Program Kerja</span>
+            <span class="text-[10px] opacity-75">Kegiatan</span>
+          </button>
+          <button type="button" data-page="galeri" onclick="goSlide('galeri')" class="menu-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/15 flex items-center justify-between">
+            <span><i class="fas fa-images w-6 text-[#f5b700]"></i>Galeri</span>
+            <span class="text-[10px] opacity-75">Foto</span>
+          </button>
+          <button type="button" data-page="pengumuman" onclick="goSlide('pengumuman')" class="menu-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-white/15 flex items-center justify-between">
+            <span><i class="fas fa-bullhorn w-6 text-[#f5b700]"></i>Pengumuman</span>
+            <span class="text-[10px] opacity-75">Resmi</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-white/15 text-[11px] text-amber-200 text-center">
+        Wáe Rua Komunitas • Rt 12.Rw 06
+      </div>
+    </aside>
+  </div>
+
+  <!-- SLIDES -->
+  <main class="flex-1">
+    <section id="slide-beranda" class="page-slide active">
+      <div class="relative h-[420px] bg-gray-900 flex items-center justify-center text-center text-white overflow-hidden">
+        <img id="heroImg" src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1600" class="absolute inset-0 w-full h-full object-cover opacity-55" alt="Hero" />
+        <div class="relative z-10 px-4 max-w-3xl">
+          <h1 id="heroTitle" class="text-4xl md:text-5xl font-extrabold">Wáe Rua Komunitas</h1>
+          <p id="heroTagline" class="mt-3 text-base md:text-lg text-amber-200">— Kebersamaan dalam Tradisi & Kegiatan Pesta —</p>
+          <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <button type="button" onclick="toggleDrawer(true)" class="px-5 py-2.5 bg-[#f5b700] text-gray-900 font-bold rounded-lg text-sm shadow">Buka Menu Slide</button>
+            <button type="button" onclick="openAdModal()" class="px-5 py-2.5 bg-white/15 hover:bg-white/25 text-white font-semibold rounded-lg text-sm border border-white/30">Lihat Iklan</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 py-10 grid md:grid-cols-2 gap-6 items-center">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider bg-amber-100 text-[#001d9e] px-3 py-1 rounded mb-2">Selamat Datang Pengunjung</span>
+          <h2 id="highlightTitle" class="text-2xl md:text-3xl font-extrabold text-[#001d9e]">Mari Bergabung Bersama Komunitas Wáe Rua</h2>
+          <p id="highlightDesc" class="mt-2 text-gray-600 leading-relaxed">
+            Selamat datang di rumah digital warga Kampung Wae Rua Rt 12.Rw 06. Yuk, ikut serta dan bergabung dalam kegiatan pesta adat, arisan stor tarik, serta gotong royong yang penuh kehangatan.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <button type="button" onclick="goSlide('daftar')" class="px-5 py-2.5 bg-[#16a34a] text-white font-bold rounded-lg text-sm shadow hover:opacity-95">
+              Gabung Komunitas
+            </button>
+            <button type="button" onclick="goSlide('profil')" class="px-5 py-2.5 bg-[#001d9e] text-white font-semibold rounded-lg text-sm hover:opacity-95">
+              Tentang Kami
+            </button>
+          </div>
+        </div>
+        <img id="highlightImg" src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=1200" class="w-full h-64 object-cover rounded-xl shadow" alt="Highlight" />
+      </div>
+
+      <div class="bg-white border-t border-gray-100 py-12">
+        <div class="max-w-6xl mx-auto px-4">
+          <div class="bg-gradient-to-br from-blue-50 via-white to-amber-50 rounded-2xl shadow-md border-l-8 border-[#001d9e] p-6 md:p-10 grid md:grid-cols-12 gap-8 items-center">
+            <div class="md:col-span-4 flex flex-col items-center text-center">
+              <div class="w-48 h-56 rounded-2xl overflow-hidden border-4 border-[#f5b700] shadow-lg bg-gray-200">
+                <img id="ketuaFoto" src="https://placehold.co/320x380/001d9e/f5b700?text=Foto+Ketua" alt="Ketua Penyelenggara" class="w-full h-full object-cover" />
+              </div>
+              <h3 id="ketuaNama" class="mt-4 font-extrabold text-lg text-[#001d9e]">Bpk. Yohanes</h3>
+              <p class="text-xs font-semibold uppercase tracking-wide text-[#b45309]">Ketua Penyelenggara</p>
+            </div>
+            <div class="md:col-span-8">
+              <span class="inline-block text-xs font-bold uppercase tracking-wider bg-[#001d9e] text-[#f5b700] px-3 py-1 rounded mb-3">Sambutan Ketua</span>
+              <h2 class="text-2xl md:text-3xl font-extrabold text-gray-900 mb-4">Sambutan Ketua Penyelenggara</h2>
+              <p id="ketuaSambutan" class="text-gray-700 leading-relaxed whitespace-pre-line text-sm md:text-base">
+                Puji syukur kita panjatkan ke hadirat Tuhan Yang Maha Esa. Selamat datang di portal resmi Wáe Rua Komunitas. Melalui kegiatan pesta dan arisan stor tarik ini, mari kita terus menjaga kekompakan, gotong royong, dan tali persaudaraan antarwarga Kampung Wae Rua Rt 12.Rw 06.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="slide-daftar" class="page-slide max-w-3xl mx-auto px-4 py-12">
+      <div class="bg-white rounded-2xl shadow p-6 md:p-10 border-t-8 border-[#16a34a]">
+        <span class="text-xs font-bold uppercase text-[#16a34a]">Formulir Keanggotaan</span>
+        <h2 class="text-3xl font-extrabold text-[#001d9e] mt-1">Daftar Komunitas Wáe Rua</h2>
+        <form id="daftarForm" class="mt-6 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Nama Lengkap / Kepala KK</label>
+            <input type="text" id="daftarNama" required placeholder="Contoh: Bpk. Yohanes" class="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm" />
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Lingkungan / RT</label>
+              <select id="daftarRt" class="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm">
+                <option value="Rt 12.Rw 06">Rt 12.Rw 06</option>
+                <option value="Luar RT / Simpatisan">Luar RT / Simpatisan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">No. HP / WhatsApp</label>
+              <input type="tel" id="daftarHp" required placeholder="08xxxxxxxxxx" class="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Catatan (Opsional)</label>
+            <textarea id="daftarCatatan" rows="3" class="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm"></textarea>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button type="submit" id="daftarSubmitBtn" class="px-6 py-2.5 bg-[#001d9e] text-white font-bold rounded-lg text-sm shadow">Kirim Pendaftaran</button>
+            <a id="daftarWaLink" href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 bg-[#16a34a] text-white font-bold rounded-lg text-sm shadow">
+              <i class="fas fa-phone mr-1.5"></i>Konfirmasi WhatsApp Admin
+            </a>
+            <button type="button" onclick="goSlide('beranda')" class="px-4 py-2.5 bg-gray-100 text-gray-700 font-semibold rounded-lg text-sm">Kembali</button>
+          </div>
+          <p id="daftarStatus" class="text-xs font-semibold mt-2"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="slide-profil" class="page-slide max-w-5xl mx-auto px-4 py-12">
+      <div class="bg-white rounded-2xl shadow p-8 border-t-8 border-[#001d9e]">
+        <span class="text-xs font-bold uppercase text-[#ebb200]">Slide Profil</span>
+        <h2 class="text-3xl font-extrabold text-[#001d9e] mt-1">Profil Organisasi</h2>
+        <p id="profilText" class="mt-4 text-gray-700 leading-relaxed whitespace-pre-line">Komunitas Wae Rua adalah wadah kebersamaan warga dalam mengelola kegiatan pesta adat, gotong royong, dan arisan stor tarik.</p>
+      </div>
+    </section>
+
+    <section id="slide-sejarah" class="page-slide max-w-5xl mx-auto px-4 py-12">
+      <div class="bg-[#ebb200] rounded-2xl shadow p-8 text-gray-900">
+        <span class="text-xs font-bold uppercase bg-[#001d9e] text-white px-3 py-1 rounded">Berdiri Tahun 2021</span>
+        <h2 class="text-3xl font-extrabold mt-3">Sejarah Wáe Rua Komunitas</h2>
+        <p id="sejarahText" class="mt-4 leading-relaxed whitespace-pre-line">Berdiri pada tahun 2021 sebagai inisiatif warga Kampung Wae Rua Rt 12.Rw 06 untuk menyatukan pencatatan dan pelaksanaan pesta.</p>
+      </div>
+    </section>
+
+    <section id="slide-visimisi" class="page-slide max-w-5xl mx-auto px-4 py-12">
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-[#001d9e] text-white rounded-2xl p-8 shadow">
+          <h2 class="text-2xl font-extrabold text-[#f5b700]">Visi</h2>
+          <p id="visiText" class="mt-3 leading-relaxed whitespace-pre-line">Mewujudkan komunitas warga yang rukun, transparan, dan lestari dalam tradisi pesta.</p>
+        </div>
+        <div class="bg-white rounded-2xl p-8 shadow border-t-8 border-[#f5b700]">
+          <h2 class="text-2xl font-extrabold text-[#001d9e]">Misi</h2>
+          <p id="misiText" class="mt-3 text-gray-700 leading-relaxed whitespace-pre-line">1. Menyelenggarakan arisan dan pesta secara tertib.
+2. Mendokumentasikan kegiatan warga secara digital.
+3. Memperkuat solidaritas antar-KK.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="slide-struktur" class="page-slide max-w-7xl mx-auto px-4 py-12">
+      <div class="bg-white rounded-2xl shadow p-6 md:p-10 border-t-8 border-[#001d9e]">
+        <div class="text-center mb-8">
+          <h2 class="text-2xl md:text-3xl font-extrabold text-[#001d9e] uppercase">Struktur Organisasi</h2>
+          <p class="text-xs font-semibold text-gray-500 mt-1">Wáe Rua Komunitas • Rt 12.Rw 06</p>
+        </div>
+        <div id="orgKetuaRow" class="flex justify-center"></div>
+        <div class="org-line-v"></div>
+        <div class="border-t-2 border-[#001d9e] max-w-4xl mx-auto"></div>
+        <div id="orgMadyaRow" class="grid sm:grid-cols-3 gap-6 max-w-5xl mx-auto pt-6"></div>
+        <div class="org-line-v"></div>
+        <div class="border-t-2 border-dashed border-[#001d9e] max-w-5xl mx-auto"></div>
+        <div id="orgBidangRow" class="grid grid-cols-2 md:grid-cols-4 gap-6 pt-6"></div>
+      </div>
+    </section>
+
+    <section id="slide-proker" class="page-slide max-w-6xl mx-auto px-4 py-12">
+      <h2 class="text-3xl font-extrabold text-[#001d9e] mb-6">Program Kerja & Kegiatan Pesta</h2>
+      <div id="prokerGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <section id="slide-galeri" class="page-slide max-w-6xl mx-auto px-4 py-12">
+      <h2 class="text-3xl font-extrabold text-[#001d9e] mb-6">Galeri Dokumentasi Kegiatan</h2>
+      <div id="galeriGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <section id="slide-pengumuman" class="page-slide max-w-5xl mx-auto px-4 py-12">
+      <h2 class="text-3xl font-extrabold text-[#001d9e] mb-6">Pengumuman Resmi Organisasi</h2>
+      <div id="pengumumanList" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- FOOTER TOSKA -->
+  <footer class="bg-[#73c2c8] text-gray-900 pt-12 pb-6 mt-auto">
+    <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-12 gap-10">
+      <div class="md:col-span-6 space-y-4">
+        <div class="flex items-center gap-3">
+          <img id="footerLogo" src="https://placehold.co/120x120/fbbf24/00219c?text=WR" alt="Logo" class="w-12 h-12 rounded-full border-2 border-white object-cover shadow" />
+          <h3 id="footerTitle" class="font-extrabold text-2xl leading-tight text-gray-900">Wáe Rua Komunitas</h3>
+        </div>
+        <div class="text-xs leading-relaxed space-y-3 pt-1">
+          <p id="footerAddress" class="font-bold text-sm">Kampung Wae Rua Rt 12.Rw 06, kelurahan/desa Compang Mekar, Lamba Leda, Manggarai Timur</p>
+          <p class="pt-1">Email: <span id="footerEmail" class="font-semibold">kontak@waerua.id</span></p>
+        </div>
+        <div class="pt-1">
+          <a id="footerWaBadge" href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Admin" class="wa-badge-btn">
+            <i class="fas fa-phone"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="md:col-span-6 grid sm:grid-cols-2 gap-8 text-xs">
+        <div>
+          <h4 class="font-extrabold uppercase text-[#c81e1e] tracking-wide mb-3">Situs Lainnya</h4>
+          <ul class="space-y-1.5 text-gray-800">
+            <li>
+              <a href="https://efrosupratman-wq.github.io/admin_waerua_komunitas/" target="_blank" rel="noopener noreferrer" class="hover:underline font-semibold">
+                Portal Admin
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-extrabold uppercase text-[#c81e1e] tracking-wide mb-3">Lembaga</h4>
+          <ul class="space-y-1.5 text-gray-800">
+            <li>Panitia Arisan Stor Tarik</li>
+            <li>Komunitas Warga Rt 12.Rw 06</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-6 mt-10 pt-5 border-t border-black/25 text-center text-xs text-gray-800 font-medium">
+      &copy; 2026 Wáe Rua Komunitas — All Rights Reserved
+    </div>
+  </footer>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbx_THygKvoO9MTUb61NXDc9xjCoULr-YYe41AKpt0f3g1F4TXLxUtx0mp6PwWu7PUXQ/exec';
+    const CACHE_KEY = 'wr_config_cache_v1';
+    const SLIDE_TITLES = {
+      beranda: 'Beranda', daftar: 'Daftar Komunitas', profil: 'Profil Organisasi',
+      sejarah: 'Sejarah', visimisi: 'Visi & Misi', struktur: 'Struktur Organisasi',
+      proker: 'Program Kerja', galeri: 'Galeri', pengumuman: 'Pengumuman'
+    };
+
+    const DEFAULT_ORG = [
+      { level: 'ketua', jabatan: 'Ketua', nama: 'Bpk. Yohanes', bidang: 'Koordinator Umum', foto: 'https://placehold.co/180x180/001d9e/f5b700?text=Ketua' },
+      { level: 'madya', jabatan: 'Wakil Ketua', nama: 'Perwakilan Rt 12.Rw 06', bidang: 'Operasional', foto: 'https://placehold.co/180x180/4f46e5/ffffff?text=Wakil' },
+      { level: 'madya', jabatan: 'Sekretaris', nama: 'Tim Administrasi', bidang: 'Pendataan KK', foto: 'https://placehold.co/180x180/0284c7/ffffff?text=Sek' },
+      { level: 'madya', jabatan: 'Bendahara', nama: 'Panitia Stor Tarik', bidang: 'Keuangan Pesta', foto: 'https://placehold.co/180x180/d97706/ffffff?text=Bend' },
+      { level: 'bidang', jabatan: 'Seksi Acara', nama: 'Koordinator Rt 12.Rw 06', bidang: 'Dokumentasi Pesta', foto: 'https://placehold.co/180x180/1e293b/f5b700?text=Acara' },
+      { level: 'bidang', jabatan: 'Seksi Konsumsi', nama: 'Ibu-ibu Rt 12.Rw 06', bidang: 'Jamuan Warga', foto: 'https://placehold.co/180x180/1e293b/f5b700?text=Konsumsi' }
+    ];
+
+    let ads = [], adIndex = 0, adTimer = null, currentWaNumber = '6281234567890';
+
+    function isValidImageSrc(val) {
+      if (!val || typeof val !== 'string') return false;
+      const s = val.trim();
+      return s.startsWith('http://') || s.startsWith('https://') || (s.startsWith('data:image/') && s.includes(';base64,') && s.length > 80);
+    }
+
+    function normalizeWa(raw) {
+      let digits = String(raw || '').replace(/\D/g, '');
+      if (!digits) return '6281234567890';
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      return digits;
+    }
+
+    function applyWaLinks(raw) {
+      currentWaNumber = normalizeWa(raw);
+      const url = `https://wa.me/${currentWaNumber}`;
+      footerWaBadge.href = url;
+      daftarWaLink.href = `${url}?text=${encodeURIComponent('Halo Admin Wáe Rua Komunitas, saya ingin konfirmasi pendaftaran anggota.')}`;
+    }
+
+    function applyConfig(c) {
+      if (!c) return;
+      if (c.siteTitle) {
+        navTitle.textContent = c.siteTitle; heroTitle.textContent = c.siteTitle;
+        footerTitle.textContent = c.siteTitle; document.title = c.siteTitle;
+      }
+      if (c.siteTagline) heroTagline.textContent = c.siteTagline;
+      if (c.highlightTitle) highlightTitle.textContent = c.highlightTitle;
+      if (c.highlightDesc) highlightDesc.textContent = c.highlightDesc;
+      if (isValidImageSrc(c.heroImage)) heroImg.src = c.heroImage.trim();
+      if (isValidImageSrc(c.highlightImage)) highlightImg.src = c.highlightImage.trim();
+      if (isValidImageSrc(c.logoUrl)) {
+        const logo = c.logoUrl.trim();
+        loaderLogo.src = logo; navLogo.src = logo; footerLogo.src = logo;
+      }
+      if (c.address) footerAddress.textContent = c.address;
+      if (c.email) footerEmail.textContent = c.email;
+      if (c.ketuaNama) ketuaNama.textContent = c.ketuaNama;
+      if (isValidImageSrc(c.ketuaFoto)) ketuaFoto.src = c.ketuaFoto.trim();
+      if (c.ketuaSambutan) ketuaSambutan.textContent = c.ketuaSambutan;
+      if (c.profilText) profilText.textContent = c.profilText;
+      if (c.sejarahText) sejarahText.textContent = c.sejarahText;
+      if (c.visiText) visiText.textContent = c.visiText;
+      if (c.misiText) misiText.textContent = c.misiText;
+      const waCfg = c.whatsapp || c.waNumber || c.wa || c.noHp;
+      if (waCfg) applyWaLinks(waCfg);
+    }
+
+    function toggleDrawer(open) { document.getElementById('drawerOverlay').classList.toggle('open', open); }
+
+    function switchPage(pageId) {
+      document.querySelectorAll('.page-slide').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('slide-' + pageId);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.menu-btn').forEach(btn => {
+        const active = btn.dataset.page === pageId;
+        btn.classList.toggle('bg-[#f5b700]', active);
+        btn.classList.toggle('text-gray-900', active);
+        btn.classList.toggle('font-bold', active);
+      });
+      document.getElementById('activeSlideLabel').textContent = 'Slide: ' + (SLIDE_TITLES[pageId] || pageId);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function goSlide(pageId) { switchPage(pageId); toggleDrawer(false); }
+
+    function renderAd() {
+      if (!ads.length) return;
+      const item = ads[adIndex % ads.length];
+      adImg.src = item.foto;
+      adTitle.textContent = item.judul || 'Iklan Komunitas';
+      adLink.href = item.link || '#';
+      adCounter.textContent = `${(adIndex % ads.length) + 1} / ${ads.length}`;
+    }
+
+    function openAdModal() {
+      if (!ads.length) return;
+      adModal.classList.add('open');
+      renderAd();
+      clearInterval(adTimer);
+      adTimer = setInterval(() => { adIndex = (adIndex + 1) % ads.length; renderAd(); }, 3200);
+    }
+
+    function closeAdModal() { adModal.classList.remove('open'); clearInterval(adTimer); }
+
+    function orgCard(o) {
+      return `
+        <div class="flex flex-col items-center text-center px-2">
+          <img src="${isValidImageSrc(o.foto) ? o.foto : 'https://placehold.co/180x180'}" class="org-avatar" alt="${o.nama || o.jabatan}" />
+          <p class="mt-3 font-extrabold text-xs sm:text-sm text-gray-900 uppercase">${o.nama || '-'}</p>
+          <p class="text-[11px] font-bold text-[#001d9e]">${o.jabatan || ''}</p>
+          <p class="text-[10px] text-gray-500">${o.bidang || ''}</p>
+        </div>
+      `;
+    }
+
+    function renderStruktur(list) {
+      const org = Array.isArray(list) ? list : DEFAULT_ORG;
+      orgKetuaRow.innerHTML = org.filter(x => String(x.level || '').toLowerCase() === 'ketua').map(orgCard).join('');
+      orgMadyaRow.innerHTML = org.filter(x => String(x.level || '').toLowerCase() === 'madya').map(orgCard).join('');
+      orgBidangRow.innerHTML = org.filter(x => !['ketua', 'madya'].includes(String(x.level || '').toLowerCase())).map(orgCard).join('');
+    }
+
+    daftarForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nama = daftarNama.value.trim(), rt = daftarRt.value, noHp = daftarHp.value.trim(), catatan = daftarCatatan.value.trim();
+      const pesanWa = `Halo Admin Wáe Rua Komunitas, saya ingin mendaftar:\n- Nama/KK: ${nama}\n- RT: ${rt}\n- No. HP: ${noHp}\n- Catatan: ${catatan || '-'}`;
+      daftarWaLink.href = `https://wa.me/${currentWaNumber}?text=${encodeURIComponent(pesanWa)}`;
+      daftarSubmitBtn.disabled = true; daftarSubmitBtn.textContent = 'Mengirim...';
+      try {
+        const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'registerMember', data: { nama, rt, noHp, catatan } }) });
+        const out = await res.json();
+        daftarStatus.className = 'text-xs font-semibold mt-2 text-green-700';
+        daftarStatus.textContent = out.message || 'Pendaftaran tersimpan!';
+        if (out.status === 'ok') daftarForm.reset();
+      } catch (err) {
+        daftarStatus.className = 'text-xs font-semibold mt-2 text-amber-700';
+        daftarStatus.textContent = 'Gagal terhubung ke server, gunakan tombol Konfirmasi WhatsApp Admin.';
+      } finally {
+        daftarSubmitBtn.disabled = false; daftarSubmitBtn.textContent = 'Kirim Pendaftaran';
+      }
+    });
+
+    async function initData() {
+      applyWaLinks(currentWaNumber);
+      try { const cached = localStorage.getItem(CACHE_KEY); if (cached) applyConfig(JSON.parse(cached)); } catch (_) {}
+      setTimeout(() => preloader.classList.add('done'), 5000);
+
+      try {
+        const res = await fetch(API_URL + '?t=' + Date.now());
+        const data = await res.json();
+        if (data.status !== 'ok') return;
+
+        const c = data.config || {};
+        applyConfig(c);
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (_) {}
+
+        renderStruktur(data.organisasi);
+
+        const berita = data.berita || [];
+        prokerGrid.innerHTML = berita.map(b => `
+          <div class="bg-white rounded-xl shadow overflow-hidden">
+            <img src="${isValidImageSrc(b.foto) ? b.foto : 'https://placehold.co/600x400'}" class="h-44 w-full object-cover" alt="${b.judul}" />
+            <div class="p-4">
+              <span class="text-[11px] font-bold px-2 py-0.5 bg-amber-100 text-amber-900 rounded">${b.kategori || 'Kegiatan'}</span>
+              <h3 class="font-bold text-gray-900 mt-2">${b.judul}</h3>
+              <p class="text-xs text-gray-600 mt-1">${b.isi}</p>
+            </div>
+          </div>
+        `).join('');
+
+        const galeriItems = [...(data.galeri || []), ...berita.map(b => ({ judul: b.judul, foto: b.foto }))].filter(x => isValidImageSrc(x.foto));
+        galeriGrid.innerHTML = galeriItems.map(f => `
+          <div class="bg-white rounded-xl shadow overflow-hidden">
+            <img src="${f.foto}" class="h-44 w-full object-cover" alt="${f.judul}" />
+            <p class="p-2 text-xs font-semibold text-gray-700 truncate">${f.judul}</p>
+          </div>
+        `).join('');
+
+        pengumumanList.innerHTML = (data.pengumuman || []).map(p => `
+          <div class="bg-white rounded-xl shadow p-5 border-l-4 border-[#001d9e]">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-gray-900">${p.judul}</h3>
+              <span class="text-[11px] text-gray-500">${p.tanggal || ''}</span>
+            </div>
+            <p class="text-sm text-gray-600 mt-2 whitespace-pre-line">${p.isi}</p>
+          </div>
+        `).join('');
+
+        ads = (data.iklan || []).filter(x => isValidImageSrc(x.foto));
+        if (String(c.adEnabled).toLowerCase() === 'true' && ads.length) {
+          setTimeout(openAdModal, 700);
+        }
+      } catch (_) {
+        renderStruktur(DEFAULT_ORG);
+      } finally {
+        preloader.classList.add('done');
+      }
+    }
+
+    initData();
+  </script>
+</body>
+</html>
